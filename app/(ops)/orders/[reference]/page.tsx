@@ -1,6 +1,8 @@
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Avatar } from "@/app/components/Avatar";
 import { StageProgress } from "@/app/components/StageProgress";
 import { TimingBadge } from "@/app/components/TimingBadge";
 import { TODAY } from "@/lib/clock";
@@ -15,7 +17,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: (await params).reference };
 }
 
-const CHANGE_LABELS = { ADVANCE: "Moved", HOLD: "Put on hold", RELEASE: "Taken off hold" };
+const CHANGES = {
+  ADVANCE: { label: "Moved", Icon: ArrowRight },
+  HOLD: { label: "Put on hold", Icon: Pause },
+  RELEASE: { label: "Taken off hold", Icon: Play },
+};
 
 export default async function OrderPage({ params }: Props) {
   const { reference } = await params;
@@ -35,10 +41,16 @@ export default async function OrderPage({ params }: Props) {
   return (
     <>
       <Link href="/" className="back">
-        All orders
+        <ArrowLeft size={16} aria-hidden /> All orders
       </Link>
       <div className="title-row">
-        <h1>{order.reference}</h1>
+        <Avatar name={order.customerName} />
+        <div>
+          <h1>{order.reference}</h1>
+          <span className="sub">
+            {order.customerName}, {SERVICES[order.service].label}
+          </span>
+        </div>
         <TimingBadge timing={timing(order, TODAY)} />
       </div>
       <StageProgress order={order} labels />
@@ -108,23 +120,28 @@ export default async function OrderPage({ params }: Props) {
         </section>
       </div>
 
-      <section aria-labelledby="history">
+      <section aria-labelledby="history" className="panel panel-padded">
         <h2 id="history">History</h2>
         {order.history.length === 0 ? (
-          <p className="empty">No changes made in this app yet.</p>
+          <p className="sub">No changes made in this app yet.</p>
         ) : (
           <ol className="history">
-            {order.history.map((change) => (
-              <li key={change.id}>
-                <strong>{CHANGE_LABELS[change.type]}</strong>: {STAGE_LABELS[change.fromStage]} to{" "}
-                {STAGE_LABELS[change.toStage]}
-                {change.note && <span className="note">{change.note}</span>}
-                <span className="sub">
-                  {change.changedBy},{" "}
-                  {change.changedAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-                </span>
-              </li>
-            ))}
+            {order.history.map((change) => {
+              const { label, Icon } = CHANGES[change.type];
+              return (
+                <li key={change.id} className={`change-${change.type.toLowerCase()}`}>
+                  <span className="history-icon">
+                    <Icon size={16} aria-hidden />
+                  </span>
+                  <strong>{label}</strong>: {STAGE_LABELS[change.fromStage]} to {STAGE_LABELS[change.toStage]}
+                  {change.note && <span className="note">{change.note}</span>}
+                  <span className="sub">
+                    {change.changedBy},{" "}
+                    {change.changedAt.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+                  </span>
+                </li>
+              );
+            })}
           </ol>
         )}
       </section>

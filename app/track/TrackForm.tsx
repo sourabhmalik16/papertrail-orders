@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Pause } from "lucide-react";
 import { useState } from "react";
 import { formatDate } from "@/lib/format";
 import type { TrackingView } from "@/lib/tracking";
@@ -75,6 +76,10 @@ function Result({ view }: { view: TrackingView }) {
             className={`step-${step.state}${view.paused && step.state === "current" ? " step-paused" : ""}`}
             aria-current={step.state === "current" ? "step" : undefined}
           >
+            <span className="step-dot">
+              {step.state === "done" && <Check size={14} aria-hidden />}
+              {view.paused && step.state === "current" && <Pause size={13} aria-hidden />}
+            </span>
             {step.label}
             {view.paused && step.state === "current" && " (paused here)"}
           </li>

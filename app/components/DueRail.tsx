@@ -7,10 +7,22 @@ type Props = { rows: { order: Order }[]; today: string };
 
 /** When the listed orders are due, one column per working day. */
 export function DueRail({ rows, today }: Props) {
-  const columns = dueRail(rows.map((row) => row.order), today);
+  const columns = dueRail(
+    rows.map((row) => row.order),
+    today,
+  );
 
   return (
     <section className="rail" aria-label="Open orders by due date" tabIndex={0}>
+      <div className="rail-head">
+        <h2>Due dates</h2>
+        <p className="rail-key">
+          <span className="key-late">Late</span>
+          <span className="key-risk">At risk</span>
+          <span className="key-track">On track</span>
+          <span className="key-held">On hold</span>
+        </p>
+      </div>
       <ol>
         {columns.map(({ date, orders }) => {
           const isDay = date !== "earlier" && date !== "later";
@@ -42,9 +54,6 @@ export function DueRail({ rows, today }: Props) {
           );
         })}
       </ol>
-      <p className="rail-key">
-        Each order sits on its due date. <span className="key-held">Dashed</span> means on hold.
-      </p>
     </section>
   );
 }

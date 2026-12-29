@@ -4,13 +4,10 @@ import type { ChangeType } from "./generated/prisma/enums";
 import { RequestError } from "./requestError";
 import { nextStage, STAGE_LABELS, type Order, type Stage } from "./orders";
 
-export type Move = { by: string } & (
+export type Move = { by: string } &
   // The caller says where it expects the order to go, so a double click or a
   // stale page can't push an order two stages.
-  | { action: "advance"; to: string }
-  | { action: "hold"; reason: string }
-  | { action: "release" }
-);
+  ({ action: "advance"; to: string } | { action: "hold"; reason: string } | { action: "release" });
 
 /** Checks the shape of an untrusted request body. The rules are in planMove. */
 export function parseMove(body: unknown): Move {

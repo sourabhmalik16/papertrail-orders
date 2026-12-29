@@ -37,10 +37,7 @@ export function dueDate(order: Pick<Order, "receivedOn" | "service">): string {
   return addWorkingDays(order.receivedOn, SERVICES[order.service].targetDays);
 }
 
-export function timing(
-  order: Pick<Order, "receivedOn" | "service" | "stage">,
-  today: string,
-): Timing {
+export function timing(order: Pick<Order, "receivedOn" | "service" | "stage">, today: string): Timing {
   if (order.stage === "DELIVERED") return "DONE";
   const due = dueDate(order);
   if (due < today) return "LATE";
@@ -64,7 +61,5 @@ export function possibleDuplicates(orders: Order[]): Set<string> {
     orders.filter((o) => o.stage !== "DELIVERED"),
     (o) => [o.email, o.service, o.receivedOn].join("|"),
   );
-  return new Set(
-    [...groups.values()].filter((g) => g.length > 1).flatMap((g) => g.map((o) => o.reference)),
-  );
+  return new Set([...groups.values()].filter((g) => g.length > 1).flatMap((g) => g.map((o) => o.reference)));
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Avatar } from "@/app/components/Avatar";
 import Link from "next/link";
 import { StageProgress } from "@/app/components/StageProgress";
 import { TODAY } from "@/lib/clock";
@@ -19,8 +20,8 @@ export default async function TodayPage() {
     <>
       <h1>Today&apos;s 10</h1>
       <p className="intro">
-        The open orders with the least room to spare: working days left, minus steps still to do. The
-        deadline is our target or the customer&apos;s date, whichever comes first.
+        The open orders with the least room to spare: working days left, minus steps still to do. The deadline
+        is our target or the customer&apos;s date, whichever comes first.
       </p>
 
       {picks.length === 0 && <p className="empty">Nothing is open. Every order has been delivered.</p>}
@@ -32,10 +33,13 @@ export default async function TodayPage() {
               {index + 1}
             </span>
             <div className="pick-main">
-              <Link href={`/orders/${pick.order.reference}`}>{pick.action}</Link>
-              <span className="sub">
-                {pick.order.reference}, {pick.order.customerName}, {SERVICES[pick.order.service].label}
-              </span>
+              <Avatar name={pick.order.customerName} />
+              <div>
+                <Link href={`/orders/${pick.order.reference}`}>{pick.action}</Link>
+                <span className="sub">
+                  {pick.order.reference}, {pick.order.customerName}, {SERVICES[pick.order.service].label}
+                </span>
+              </div>
             </div>
             <div className="pick-stage">
               <StageProgress order={pick.order} />
@@ -45,7 +49,11 @@ export default async function TodayPage() {
               </span>
             </div>
             <div className="pick-why">
-              <strong className={pick.daysLeft < 0 ? "text-late" : undefined}>{describeDaysLeft(pick.daysLeft)}</strong>
+              <strong
+                className={pick.daysLeft < 0 ? "text-late" : pick.daysLeft < 3 ? "text-risk" : undefined}
+              >
+                {describeDaysLeft(pick.daysLeft)}
+              </strong>
               <span className="sub">
                 {pick.deadlineIsCustomers ? "Customer needs it" : "Target"} {formatDate(pick.deadline)}
               </span>

@@ -17,7 +17,7 @@ npm test
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Every order on its due date, then listed with stage and timing. Search, or filter by stage, late or at risk. |
+| `/` | Every order with its stage, due date and timing, as a list or a board. Search, or filter by stage, late or at risk. |
 | `/orders/PT-1001` | One order: move it on, hold it, release it, see its history. |
 | `/today` | Part 2: which 10 orders to work on. |
 | `/track` | The customer page. Try `PT-1003` with `mei.tanaka@example.com`. |

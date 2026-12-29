@@ -21,7 +21,7 @@ export function isWorkingDay(date: string): boolean {
 export function addWorkingDays(date: string, count: number): string {
   const step = count < 0 ? -DAY_MS : DAY_MS;
   let ms = toMs(date);
-  for (let added = 0; added < Math.abs(count); ) {
+  for (let added = 0; added < Math.abs(count);) {
     ms += step;
     if (isWorkingDay(toIso(ms))) added++;
   }

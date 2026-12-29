@@ -60,8 +60,7 @@ export function customerView(order: Order, today: string): TrackingView {
     paused,
     steps: STAGES.map((stage, index) => ({
       label: STEPS[stage].label,
-      state:
-        index < position || reached === "DELIVERED" ? "done" : index === position ? "current" : "todo",
+      state: index < position || reached === "DELIVERED" ? "done" : index === position ? "current" : "todo",
     })),
   };
 
