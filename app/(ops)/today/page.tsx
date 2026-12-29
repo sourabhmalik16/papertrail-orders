@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StageProgress } from "@/app/components/StageProgress";
 import { TODAY } from "@/lib/clock";
 import { PICKS_PER_DAY, rankOrders } from "@/lib/dailyPicks";
 import { db } from "@/lib/db";
@@ -36,12 +37,15 @@ export default async function TodayPage() {
                 {pick.order.reference}, {pick.order.customerName}, {SERVICES[pick.order.service].label}
               </span>
             </div>
-            <div className="pick-why">
-              <strong className={pick.daysLeft < 0 ? "text-late" : undefined}>{describeDaysLeft(pick)}</strong>
+            <div className="pick-stage">
+              <StageProgress order={pick.order} />
               <span className="sub">
                 {plural(pick.stepsLeft, "step")} to go from{" "}
                 {STAGE_LABELS[pick.order.heldFrom ?? pick.order.stage].toLowerCase()}
               </span>
+            </div>
+            <div className="pick-why">
+              <strong className={pick.daysLeft < 0 ? "text-late" : undefined}>{describeDaysLeft(pick.daysLeft)}</strong>
               <span className="sub">
                 {pick.deadlineIsCustomers ? "Customer needs it" : "Target"} {formatDate(pick.deadline)}
               </span>

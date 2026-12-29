@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StageProgress } from "@/app/components/StageProgress";
 import { TimingBadge } from "@/app/components/TimingBadge";
 import { TODAY } from "@/lib/clock";
 import { db } from "@/lib/db";
@@ -40,6 +41,7 @@ export default async function OrderPage({ params }: Props) {
         <h1>{order.reference}</h1>
         <TimingBadge timing={timing(order, TODAY)} />
       </div>
+      <StageProgress order={order} labels />
 
       {twins.length > 0 && (
         <p className="notice">

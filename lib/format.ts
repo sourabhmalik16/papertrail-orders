@@ -1,5 +1,3 @@
-import type { Pick } from "./dailyPicks";
-
 const FORMATS = {
   short: { day: "numeric", month: "short", weekday: "short" },
   long: { day: "numeric", month: "long", weekday: "long", year: "numeric" },
@@ -14,7 +12,7 @@ export function formatDate(date: string, style: keyof typeof FORMATS = "short"):
 
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-export function describeDaysLeft({ daysLeft }: Pick): string {
+export function describeDaysLeft(daysLeft: number): string {
   if (daysLeft < 0) return `${plural(-daysLeft, "working day")} overdue`;
   if (daysLeft === 0) return "Due today";
   return `${plural(daysLeft, "working day")} left`;

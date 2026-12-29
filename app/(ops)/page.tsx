@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { StageProgress } from "@/app/components/StageProgress";
 import { TimingBadge } from "@/app/components/TimingBadge";
 import { TODAY } from "@/lib/clock";
 import { db } from "@/lib/db";
-import { formatDate, plural } from "@/lib/format";
+import { describeDaysLeft, formatDate, plural } from "@/lib/format";
 import {
   dueDate,
   neededBeforeDue,
@@ -13,6 +14,7 @@ import {
   type Stage,
   type Timing,
 } from "@/lib/orders";
+import { workingDaysBetween } from "@/lib/workingDays";
 
 type Props = { searchParams: Promise<{ stage?: string; timing?: string }> };
 
@@ -56,15 +58,15 @@ export default async function OrdersPage({ searchParams }: Props) {
       <h1>Orders</h1>
 
       <div className="filters">
-        <div className="filter-row" role="group" aria-label="Filter by timing">
+        <div className="tiles" role="group" aria-label="Filter by timing">
           {TIMING_FILTERS.map((filter) => (
             <Link
               key={filter.value}
-              className="chip"
+              className={`tile tile-${filter.value || "all"}`}
               href={filterUrl(stage, filter.value)}
               aria-current={filter === timingFilter ? "true" : undefined}
             >
-              {filter.label} <span>{inStage.filter((row) => filter.matches(row.timing)).length}</span>
+              <strong>{inStage.filter((row) => filter.matches(row.timing)).length}</strong> {filter.label}
             </Link>
           ))}
         </div>
@@ -110,6 +112,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                 <td className="cell-service">{SERVICES[order.service].label}</td>
                 <td className="cell-stage">
                   {STAGE_LABELS[order.stage]}
+                  <StageProgress order={order} />
                   {order.stage === "ON_HOLD" && (
                     <span className={order.holdReason ? "sub" : "flag"}>
                       {order.holdReason ?? "No reason recorded"}
@@ -118,6 +121,9 @@ export default async function OrdersPage({ searchParams }: Props) {
                 </td>
                 <td className="cell-due">
                   {formatDate(due)}
+                  {timing !== "DONE" && (
+                    <span className="sub">{describeDaysLeft(workingDaysBetween(TODAY, due))}</span>
+                  )}
                   {neededBeforeDue(order) && (
                     <span className="flag">Customer needs it {formatDate(order.neededBy!)}</span>
                   )}
