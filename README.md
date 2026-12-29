@@ -97,7 +97,7 @@ that she could still save is left out. It also assumes every step takes about a 
 
 ## How I used AI
 
-I used Claude for most of the code, the tests and the first version of this README.
+I used an AI assistant for most of the code, the tests and the first version of this README.
 
 **One thing it changed.** The first draft of this app could not run: its schema was written for
 Prisma 7 but it installed the Prisma 8 command line tool. It also saved the calculated due date over
