@@ -1,13 +1,11 @@
 node_modules/
-dist/
 .next/
+next-env.d.ts
+*.tsbuildinfo
+lib/generated/
 .env
 .env.local
 *.db
 *.db-journal
 .DS_Store
-.idea/
-.vscode/
 *.log
-*.swp
-.prisma/

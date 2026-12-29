@@ -1,49 +1,60 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
 }
 
+enum Service {
+  POLICE_CERT
+  APOSTILLE
+  FINGERPRINT
+}
+
+enum Stage {
+  RECEIVED
+  DOCS_CHECKED
+  SUBMITTED
+  ISSUED
+  DELIVERED
+  ON_HOLD
+}
+
+enum ChangeType {
+  ADVANCE
+  HOLD
+  RELEASE
+}
+
+// receivedOn, stageSince and neededBy are calendar dates with no time or
+// timezone, so they are stored as "YYYY-MM-DD" text. The due date is not
+// stored: it is always worked out from receivedOn and the service target.
 model Order {
-  id        Int     @id @default(autoincrement())
-  reference String  @unique
+  reference    String   @id
   customerName String
-  email     String
-  service   String  // POLICE_CERT, APOSTILLE, FINGERPRINT
-  receivedOn String // ISO date
-  stage     String  // RECEIVED, DOCS_CHECKED, SUBMITTED, ISSUED, DELIVERED, ON_HOLD
-  stageSince String // ISO date - when order entered current stage
-  neededBy  String? // ISO date - customer's deadline, can be null
-  heldFrom  String? // ISO date - stage the order was in before going on hold
-  holdReason String? // reason for hold, can be null
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  history   History[]
-  @@index([stage])
-  @@index([reference])
+  email        String
+  service      Service
+  receivedOn   String
+  stage        Stage
+  stageSince   String
+  neededBy     String?
+  heldFrom     Stage?
+  holdReason   String?
+  history      Change[]
 }
 
-model History {
-  id        Int     @id @default(autoincrement())
-  orderId   Int
-  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+model Change {
+  id             Int        @id @default(autoincrement())
+  orderReference String
+  order          Order      @relation(fields: [orderReference], references: [reference], onDelete: Cascade)
+  type           ChangeType
+  fromStage      Stage
+  toStage        Stage
+  note           String?
+  changedBy      String
+  changedAt      DateTime
 
-  // What changed: stage change, hold/release, reason for hold, etc.
-  changeType String // "STAGE_CHANGE", "HOLD", "RELEASE", "HOLD_REASON"
-  fromValue  String?
-  toValue    String?
-
-  // When and who
-  changedAt DateTime @default(now())
-  changedBy String   // name of person who made the change
-
-  createdAt DateTime @default(now())
-  @@index([orderId])
+  @@index([orderReference])
 }
