@@ -17,7 +17,7 @@ npm test
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Every order with its stage, due date and timing. Filter by stage, late or at risk. |
+| `/` | Every order on its due date, then listed with stage and timing. Search, or filter by stage, late or at risk. |
 | `/orders/PT-1001` | One order: move it on, hold it, release it, see its history. |
 | `/today` | Part 2: which 10 orders to work on. |
 | `/track` | The customer page. Try `PT-1003` with `mei.tanaka@example.com`. |
@@ -31,6 +31,7 @@ npm test
 - `lib/moves.ts`: every rule about changing stage, and the write to the history
 - `lib/tracking.ts`: the only fields a customer can receive
 - `lib/dailyPicks.ts`: Part 2
+- `lib/dueRail.ts`: groups open orders by due date for the strip at the top of the orders page
 - `tests/`: the rules above, run against a real temporary SQLite database
 
 Moves go through one endpoint, `POST /api/orders/:reference/moves`:

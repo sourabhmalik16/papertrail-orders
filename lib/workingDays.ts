@@ -17,11 +17,12 @@ export function isWorkingDay(date: string): boolean {
   return day !== 0 && day !== 6;
 }
 
-/** The nth working day after `date`. `date` itself never counts. */
+/** The nth working day after `date`, or before it if `count` is negative. `date` itself never counts. */
 export function addWorkingDays(date: string, count: number): string {
+  const step = count < 0 ? -DAY_MS : DAY_MS;
   let ms = toMs(date);
-  for (let added = 0; added < count; ) {
-    ms += DAY_MS;
+  for (let added = 0; added < Math.abs(count); ) {
+    ms += step;
     if (isWorkingDay(toIso(ms))) added++;
   }
   return toIso(ms);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DueRail } from "@/app/components/DueRail";
 import { StageProgress } from "@/app/components/StageProgress";
 import { TimingBadge } from "@/app/components/TimingBadge";
 import { TODAY } from "@/lib/clock";
@@ -16,7 +17,7 @@ import {
 } from "@/lib/orders";
 import { workingDaysBetween } from "@/lib/workingDays";
 
-type Props = { searchParams: Promise<{ stage?: string; timing?: string }> };
+type Props = { searchParams: Promise<{ stage?: string; timing?: string; q?: string }> };
 
 const TIMING_FILTERS: { value: string; label: string; matches: (t: Timing) => boolean }[] = [
   { value: "", label: "All", matches: () => true },
@@ -25,10 +26,11 @@ const TIMING_FILTERS: { value: string; label: string; matches: (t: Timing) => bo
   { value: "late-or-at-risk", label: "Late or at risk", matches: (t) => t === "LATE" || t === "AT_RISK" },
 ];
 
-function filterUrl(stage: string, timingFilter: string) {
+function filterUrl(stage: string, timingFilter: string, search: string) {
   const query = new URLSearchParams();
   if (stage) query.set("stage", stage);
   if (timingFilter) query.set("timing", timingFilter);
+  if (search) query.set("q", search);
   return query.size ? `/?${query}` : "/";
 }
 
@@ -36,11 +38,15 @@ export default async function OrdersPage({ searchParams }: Props) {
   const params = await searchParams;
   const stage = params.stage && params.stage in STAGE_LABELS ? (params.stage as Stage) : "";
   const timingFilter = TIMING_FILTERS.find((f) => f.value === params.timing) ?? TIMING_FILTERS[0]!;
+  const search = typeof params.q === "string" ? params.q.trim() : "";
 
   const orders = await db.order.findMany();
   const duplicates = possibleDuplicates(orders);
 
   const all = orders
+    .filter(({ reference, customerName, email }) =>
+      [reference, customerName, email].some((text) => text.toLowerCase().includes(search.toLowerCase())),
+    )
     .map((order) => ({ order, due: dueDate(order), timing: timing(order, TODAY) }))
     // Soonest due first, with finished orders at the bottom.
     .sort(
@@ -55,18 +61,35 @@ export default async function OrdersPage({ searchParams }: Props) {
 
   return (
     <>
-      <h1>Orders</h1>
+      <div className="page-head">
+        <h1>Orders</h1>
+        <form className="search" role="search">
+          {stage && <input type="hidden" name="stage" value={stage} />}
+          {timingFilter.value && <input type="hidden" name="timing" value={timingFilter.value} />}
+          <input
+            type="search"
+            name="q"
+            key={search}
+            defaultValue={search}
+            placeholder="Reference, name or email"
+            aria-label="Search orders"
+          />
+          <button>Search</button>
+        </form>
+      </div>
+
+      <DueRail rows={rows} today={TODAY} />
 
       <div className="filters">
-        <div className="tiles" role="group" aria-label="Filter by timing">
+        <div className="timing-filter" role="group" aria-label="Filter by timing">
           {TIMING_FILTERS.map((filter) => (
             <Link
               key={filter.value}
-              className={`tile tile-${filter.value || "all"}`}
-              href={filterUrl(stage, filter.value)}
+              className={`timing-${filter.value || "all"}`}
+              href={filterUrl(stage, filter.value, search)}
               aria-current={filter === timingFilter ? "true" : undefined}
             >
-              <strong>{inStage.filter((row) => filter.matches(row.timing)).length}</strong> {filter.label}
+              {filter.label} <span>{inStage.filter((row) => filter.matches(row.timing)).length}</span>
             </Link>
           ))}
         </div>
@@ -75,7 +98,7 @@ export default async function OrdersPage({ searchParams }: Props) {
             <Link
               key={value}
               className="chip"
-              href={filterUrl(value!, timingFilter.value)}
+              href={filterUrl(value!, timingFilter.value, search)}
               aria-current={value === stage ? "true" : undefined}
             >
               {label}{" "}
@@ -87,7 +110,7 @@ export default async function OrdersPage({ searchParams }: Props) {
 
       {rows.length === 0 ? (
         <p className="empty">
-          No orders match these filters. <Link href="/">Show all orders</Link>
+          No orders match. <Link href="/">Show all orders</Link>
         </p>
       ) : (
         <table className="orders">
