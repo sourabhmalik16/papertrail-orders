@@ -10,7 +10,7 @@ export type TrackingView = {
   receivedOn: string;
   headline: string;
   detail: string;
-  expectedBy: string | null;
+  targetDate: string | null;
   paused: boolean;
   steps: { label: string; state: "done" | "current" | "todo" }[];
 };
@@ -56,7 +56,7 @@ export function customerView(order: Order, today: string): TrackingView {
     headline: STEPS[reached].headline,
     detail: STEPS[reached].detail,
     // Only give a date we still believe in.
-    expectedBy: !paused && (status === "ON_TRACK" || status === "AT_RISK") ? dueDate(order) : null,
+    targetDate: !paused && (status === "ON_TRACK" || status === "AT_RISK") ? dueDate(order) : null,
     paused,
     steps: STAGES.map((stage, index) => ({
       label: STEPS[stage].label,

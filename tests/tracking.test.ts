@@ -29,13 +29,13 @@ describe("customer status page", () => {
 
   it("sends only the fields meant for customers", async () => {
     expect(Object.keys(await track("PT-1002", "daniel.okoro@example.com")).sort()).toEqual([
-      "detail", "expectedBy", "headline", "paused", "receivedOn", "reference", "service", "steps",
+      "detail", "headline", "paused", "receivedOn", "reference", "service", "steps", "targetDate",
     ]);
   });
 
   it("does not promise a date that has already passed", async () => {
     const view = await track("PT-1001", "asha.menon@example.com");
-    expect(view.expectedBy).toBeNull();
+    expect(view.targetDate).toBeNull();
     expect(view.detail).toContain("longer than we planned");
   });
 });
