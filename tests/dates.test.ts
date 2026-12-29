@@ -15,7 +15,7 @@ describe("due dates", () => {
     ["POLICE_CERT", "2027-01-02", "2027-01-15", "received on a Saturday"],
     ["POLICE_CERT", "2026-12-24", "2027-01-07", "public holidays still count as working days"],
     ["APOSTILLE", "2026-12-31", "2027-01-11", "crosses the new year"],
-  ] as const)("%s received %s is due %s (%s)", (service, receivedOn, expected) => {
+  ] as const)("%s received %s is due %s (%s)", (service, receivedOn, expected, _why) => {
     expect(dueDate({ service, receivedOn })).toBe(expected);
   });
 });
