@@ -82,8 +82,7 @@ what to do next.
 
 **Where it picks badly.** It puts the most overdue orders first, even when they are stuck. If ten
 orders are waiting on a slow issuing office, they fill the list every morning, and an order due today
-that she could still save is left out. It also assumes every step takes about a day, which is unlikely
-to be true.
+that she could still save is left out. It also assumes every step takes about a day.
 
 **What I'd ask before building more.**
 
