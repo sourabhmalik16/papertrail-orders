@@ -89,7 +89,7 @@ Prisma and Vitest. I learned them from videos, from a friend who explained them,
 ## How I used AI
 
 - **What it did:** an AI assistant wrote most of the code and tests, and drafted this README.
-- **What I checked:** I ran the app and all 53 tests on my own Mac.
+- **What I checked:** I ran the app and all 53 tests on my own PC .
 - **What it got wrong:** the first version mixed two versions of Prisma and could not run. It also replaced the customer's `neededBy` date with our due date. Both are fixed.
 - **What I changed:** I rejected the early designs and had the pages rebuilt.
 
