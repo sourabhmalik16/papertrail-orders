@@ -94,7 +94,10 @@ that she could still save is left out. It also assumes every step takes about a 
 
 ## The tool that was new to me
 
-<!-- TODO: write this yourself. Name the tool, how you learned it, and one thing that confused you. -->
+Prisma and Vitest were both new to me. I learned them from videos, from a friend who explained them,
+and by asking AI and reading the code.
+
+**One thing that confused me:** When testing Prisma with Vitest, the biggest confusion is database isolation: by default, Vitest runs test files in parallel, which causes multiple tests hitting the same test database to collide and fail randomly.
 
 ## How I used AI
 
@@ -104,7 +107,10 @@ I used an AI assistant for most of the code, the tests and the first version of 
 Prisma 7 but it installed the Prisma 8 command line tool. It also saved the calculated due date over
 the customer's own `neededBy` date. Both were fixed when the core was rewritten.
 
-<!-- TODO: say what you checked yourself, and one thing the AI got wrong or that you changed. -->
+**What I checked.** I ran the app on my own Mac and ran all 53 tests.
+
+**What I changed.** I rejected the AI's early designs because they looked poor, and had the pages
+rebuilt as a dashboard.
 
 ## Unfinished, and what I'd do next
 
@@ -120,4 +126,4 @@ Next I'd add the login, then a "last chased" date, so Today's 10 stops repeating
 
 ## Time spent
 
-<!-- TODO: roughly how long you spent. -->
+About 5 hours.
