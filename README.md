@@ -1,7 +1,10 @@
 # PaperTrail orders
 
-Order tracking for an operations team, plus a page where customers can check their own order.
-Built with Next.js, TypeScript, Prisma and SQLite.
+An order tracker for a team that gets official documents, such as police certificates, for people moving abroad. The team sees what is late and what to work on next. Customers can check their own order.
+
+**[Open the live app](https://papertrail-orders.onrender.com/)** (free server: the first load can take a minute, and changes reset when it restarts)
+
+![The orders page, with due dates, late and at-risk counts, and the order list](docs/orders.png)
 
 ## Run it
 
@@ -9,121 +12,95 @@ You need Node 22.12 or newer.
 
 ```bash
 npm install
-npm run dev     # creates the database, loads orders.json, serves http://localhost:3000
-npm test
+npm run dev     # sets up the data, then open http://localhost:3000
+npm test        # 53 tests
 ```
 
-`npm run db:reset` puts the sample data back.
+`npm run db:reset` puts the sample data back. To change "today", edit `lib/clock.ts`.
 
-| Page | What it is for |
+## What it does
+
+| Page | What you can do |
 | --- | --- |
-| `/` | Every order with its stage, due date and timing, as a list or a board. Search, or filter by stage, late or at risk. |
-| `/orders/PT-1001` | One order: move it on, hold it, release it, see its history. |
-| `/today` | Part 2: which 10 orders to work on. |
-| `/track` | The customer page. Try `PT-1003` with `mei.tanaka@example.com`. |
+| [Orders](https://papertrail-orders.onrender.com/) | See every order as a list or a board. Search, or filter by stage, late or at risk. |
+| [One order](https://papertrail-orders.onrender.com/orders/PT-1007) | Move it to the next stage, hold it with a reason, release it, and see its history. |
+| [Today's 10](https://papertrail-orders.onrender.com/today) | See which 10 orders to work on, and what to do for each. |
+| [Customer page](https://papertrail-orders.onrender.com/track) | Look up an order. Try `PT-1003` with `mei.tanaka@example.com`. |
 
-"Today" is set once, in `lib/clock.ts`.
+**Built with** Next.js, React, TypeScript, Prisma, SQLite and Vitest.
 
-## Where things are
+## How it is organised
 
-- `lib/workingDays.ts`: working day arithmetic
-- `lib/orders.ts`: due dates, late and at risk, duplicates
-- `lib/moves.ts`: every rule about changing stage, and the write to the history
-- `lib/tracking.ts`: the only fields a customer can receive
-- `lib/dailyPicks.ts`: Part 2
-- `lib/dueRail.ts`: groups open orders by due date for the strip at the top of the orders page
-- `tests/`: the rules above, run against a real temporary SQLite database
+| File | What it holds |
+| --- | --- |
+| `lib/moves.ts` | Every rule about changing stage, and saving the history |
+| `lib/orders.ts` | Due dates, late and at risk, possible duplicates |
+| `lib/workingDays.ts` | Counting working days |
+| `lib/dailyPicks.ts` | Choosing today's 10 |
+| `lib/tracking.ts` | The only details a customer can receive |
+| `tests/` | Tests of these rules, run on a temporary SQLite database |
 
-Moves go through one endpoint, `POST /api/orders/:reference/moves`:
+The rules run on the server, so calling the API directly can't skip a stage or hold an order without a reason:
 
-```json
+```http
+POST /api/orders/PT-1003/moves
 { "action": "advance", "to": "DOCS_CHECKED", "by": "Ravi" }
-{ "action": "hold", "reason": "Name mismatch", "by": "Ravi" }
-{ "action": "release", "by": "Ravi" }
 ```
 
-The caller names the stage it expects to move to, so a double click or an out-of-date page can't
-push an order two stages.
+The caller names the stage it expects next. That way, a double click or an out-of-date page can't move an order twice.
 
-## Choices where the rules or data were unclear
+## Choices where things were unclear
 
-**Rules**
+| Question | What I chose | Why |
+| --- | --- | --- |
+| Does a hold pause the clock? | No | The customer is still waiting, and pausing would hide old holds |
+| What if the customer needs it before our target? | "Late" still uses our target, and the order shows a warning | The brief defines late by the due date |
+| PT-1007 and PT-1008 look like the same order | Keep both and flag them | A customer may really need two, so it is safer to ask |
+| PT-1009 is on hold with no reason | Import it and flag it | A made-up reason would mislead the team. New holds must have one |
+| PT-1003's email has capitals and a space | Tidy emails on import and on lookup | Otherwise the customer couldn't find their order |
+| PT-1006 arrived on a Saturday | Day 1 is Monday | Only Monday to Friday count |
+| A service, stage or date is invalid | Stop the import | Guessing could give a wrong due date |
+| What is the "since" date after a hold? | The day the order came back | That is when it re-entered the stage |
 
-- **Late and at risk use our service target, not the customer's date.** That is how the brief defines
-  the due date. If the customer needs it sooner, the list says so next to the due date.
-- **A hold does not pause the clock.** The customer is still waiting, and pausing would hide old holds.
-- **After a hold, "since" is the day the order came back**, because that is when it re-entered the stage.
-- **History starts with changes made in this app.** I did not invent entries for the sample data.
-  Entries use the pretend date with the real time of day.
+**What customers don't see:** the hold reason, staff names, the history, and the words "late" or "at risk". If the target date has passed, they see an apology and no date. A wrong email and an unknown reference give the same message, so nobody can find out which orders exist.
 
-**Data**
-
-- **PT-1003** has capitals and a trailing space in its email. Emails are tidied on import and on lookup.
-- **PT-1007 and PT-1008** look like the same order twice. Both are kept and flagged, because one
-  customer can really need two, and deleting an order is worse than checking.
-- **PT-1009** is on hold with no reason. It is imported and flagged. New holds must have one.
-- **PT-1006** arrived on a Saturday, so its day 1 is Monday.
-- **PT-1011** is on track for our target (22 Jan) but the customer needs it on 14 Jan.
-- Unknown services, unknown stages or impossible dates stop the import instead of being guessed.
-
-**What customers don't see**
-
-- The hold reason, since staff write it for each other. They see that the order is paused and to contact us.
-- Staff names, internal stage names, the history and the words "late" or "at risk".
-- A target date that has already passed. They see an apology for the delay instead.
-- Whether a reference exists. A wrong email and an unknown reference get the same message.
+![The customer page, showing an order in plain words](docs/customer.png)
 
 ## Part 2: which 10 orders?
 
-**How it picks.** For each open order: working days left, minus steps still to do. The lowest numbers
-come first. The deadline is our target or the customer's date, whichever is sooner. Due date alone
-isn't enough: an order due tomorrow with four steps left is in more trouble than one that only needs
-delivering. Held and submitted orders stay in the list, because chasing is work too, so each pick says
-what to do next.
+![Today's 10, ranked, with the next action for each order](docs/today.png)
 
-**Where it picks badly.** It puts the most overdue orders first, even when they are stuck. If ten
-orders are waiting on a slow issuing office, they fill the list every morning, and an order due today
-that she could still save is left out. It also assumes every step takes about a day.
+**How it picks.** For each open order: working days left, minus steps still to do. The lowest number comes first. The deadline is our target or the customer's date, whichever is sooner. Due date alone isn't enough: an order due tomorrow with four steps left is in more trouble than one that only needs delivering. Held and submitted orders stay in, because chasing is work too, so each pick says what to do next.
 
-**What I'd ask before building more.**
+**Where it picks badly.** It puts the most overdue orders first, even when they are stuck. If ten orders are waiting on a slow issuing office, they fill the list every morning, and an order she could still save is left out. It also assumes every step takes about a day.
 
-- When an order is already late, is it better to finish it or to save one that isn't late yet?
-- How long does each stage really take, and which ones can you speed up?
+**What I'd ask her first.**
+
+- Is it better to finish a late order, or to save one that isn't late yet?
+- How long does each stage really take, and which can you speed up?
 - After chasing someone, how long do you wait before chasing again?
-- Do some customers' dates matter more, such as a visa appointment?
 
-## The tool that was new to me
+## The tools that were new to me
 
-Prisma and Vitest were both new to me. I learned them from videos, from a friend who explained them,
-and by asking AI and reading the code.
+Prisma and Vitest. I learned them from videos, from a friend who explained them, and by reading the code and asking questions about it.
 
-**One thing that confused me:** When testing Prisma with Vitest, the biggest confusion is database isolation: by default, Vitest runs test files in parallel, which causes multiple tests hitting the same test database to collide and fail randomly.
+**What confused me:** keeping tests apart. Vitest runs test files at the same time, so tests that share one database can break each other. In this project, each test database is a new temporary file, created in `tests/testDb.ts`.
 
 ## How I used AI
 
-I used an AI assistant for most of the code, the tests and the first version of this README.
+- **What it did:** an AI assistant wrote most of the code and tests, and drafted this README.
+- **What I checked:** I ran the app and all 53 tests on my own Mac.
+- **What it got wrong:** the first version mixed two versions of Prisma and could not run. It also replaced the customer's `neededBy` date with our due date. Both are fixed.
+- **What I changed:** I rejected the early designs and had the pages rebuilt.
 
-**One thing it changed.** The first draft of this app could not run: its schema was written for
-Prisma 7 but it installed the Prisma 8 command line tool. It also saved the calculated due date over
-the customer's own `neededBy` date. Both were fixed when the core was rewritten.
+## Unfinished, and what's next
 
-**What I checked.** I ran the app on my own Mac and ran all 53 tests.
+- **There is no login**, so anyone who opens the app can change orders. This must come before real use.
+- **Customer lookups have no limit**, so someone could keep guessing emails.
+- **A wrong move can't be undone**, because the brief only allows forward steps.
+- **An old hold with no reason** can only be fixed by releasing it and holding it again.
+- **The pages have no automated tests.** The rules and the database do.
 
-**What I changed.** I rejected the AI's early designs because they looked poor, and had the pages
-rebuilt as a dashboard.
+After the login, I'd add a "last chased" date, so Today's 10 stops repeating stuck orders.
 
-## Unfinished, and what I'd do next
-
-- **No login.** Anyone who can open the app can use the operations pages. This has to come before real use.
-- **No limit on customer lookups**, so someone could keep guessing emails for a known reference.
-- **No way to add a reason to an old hold** (PT-1009) without releasing it and holding it again.
-- **No way to undo a wrong move**, because the brief only allows forward steps.
-- **No browser tests.** The tests cover the rules and the database, not the pages.
-- `npm audit` reports a problem in `mysql2`, which Prisma 7's command line tool installs. This app
-  only uses SQLite.
-
-Next I'd add the login, then a "last chased" date, so Today's 10 stops repeating stuck orders.
-
-## Time spent
-
-About 5 hours.
+**Time spent:** about 5 hours.
